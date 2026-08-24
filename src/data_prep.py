@@ -45,6 +45,8 @@ def prepare_features(df: pd.DataFrame, scaler: MinMaxScaler | None = None) -> tu
         scaled_features = scaler.transform(features)
     df_scaled = df[["engine_id", "cycle"]].copy()
     df_scaled[FEATURE_COLUMNS] = scaled_features
+    if "rul" in df.columns:
+        df_scaled["rul"] = df["rul"].values
     return df_scaled, scaler
 
 
