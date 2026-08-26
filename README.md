@@ -34,18 +34,41 @@ End-to-end Machine Learning pipeline for **Remaining Useful Life (RUL)** predict
 
 ## Architecture
 
-```
-┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-│   C-MAPSS Data  │────▶│  XGBoost Model  │────▶│  FastAPI REST   │
-│   (Raw .txt)    │     │  (RUL Predict)  │     │     API         │
-└─────────────────┘     └─────────────────┘     └────────┬────────┘
-                                                         │
-                                                         ▼
-                                                ┌─────────────────┐
-                                                │  Streamlit      │
-                                                │  Dashboard      │
-                                                │  (Real-time UI) │
-                                                └─────────────────┘
+```mermaid
+flowchart LR
+    subgraph DataLayer [<div style='background:#e3f2fd;padding:10px;border-radius:8px;border:2px solid #1976d2'><b>Data Layer</b></div>]
+        A1["<div style='background:#bbdefb;padding:8px;border-radius:6px'><b>C-MAPSS Raw Data</b><br/>train_FD001.txt<br/>test_FD001.txt</div>"]
+        A2["<div style='background:#bbdefb;padding:8px;border-radius:6px'><b>Processed Data</b><br/>Scaled CSV + NPY<br/>(W=30 windowing)</div>"]
+    end
+
+    subgraph ModelLayer [<div style='background:#e8f5e9;padding:10px;border-radius:8px;border:2px solid #388e3c'><b>Model Layer</b></div>]
+        B1["<div style='background:#c8e6c9;padding:8px;border-radius:6px'><b>XGBoost Regressor</b><br/>n_estimators=100<br/>max_depth=5, lr=0.1</div>"]
+        B2["<div style='background:#c8e6c9;padding:8px;border-radius:6px'><b>Scaler + Artifacts</b><br/>MinMaxScaler<br/>scaler.pkl</div>"]
+    end
+
+    subgraph APILayer [<div style='background:#fff3e0;padding:10px;border-radius:8px;border:2px solid #f57c00'><b>API Layer</b></div>]
+        C1["<div style='background:#ffe0b2;padding:8px;border-radius:6px'><b>FastAPI Service</b><br/>Port 8000<br/>/health + /predict</div>"]
+        C2["<div style='background:#ffe0b2;padding:8px;border-radius:6px'><b>Pydantic Validation</b><br/>SensorReading<br/>17 floats strict</div>"]
+    end
+
+    subgraph UILayer [<div style='background:#fce4ec;padding:10px;border-radius:8px;border:2px solid #c2185b'><b>UI Layer</b></div>]
+        D1["<div style='background:#f8bbd0;padding:8px;border-radius:6px'><b>Streamlit Dashboard</b><br/>Port 8501<br/>Real-time Metrics</div>"]
+        D2["<div style='background:#f8bbd0;padding:8px;border-radius:6px'><b>Simulation Engine</b><br/>1s delay<br/>Sensor streaming</div>"]
+    end
+
+    subgraph DeployLayer [<div style='background:#f3e5f5;padding:10px;border-radius:8px;border:2px solid #7b1fa2'><b>Deployment</b></div>]
+        E1["<div style='background:#e1bee7;padding:8px;border-radius:6px'><b>Docker Compose</b><br/>Multi-container<br/>Orchestration</div>"]
+    end
+
+    A1 -->|data_prep.py| A2
+    A2 -->|train.py| B1
+    B1 --> C1
+    B2 --> C1
+    C2 --> C1
+    C1 -->|REST JSON| D1
+    D2 -->|requests.post| C1
+    E1 -->|api service| C1
+    E1 -->|ui service| D1
 ```
 
 ## Project Structure
