@@ -36,28 +36,28 @@ End-to-end Machine Learning pipeline for **Remaining Useful Life (RUL)** predict
 
 ```mermaid
 flowchart LR
-    subgraph DataLayer [<div style='background:#e3f2fd;padding:10px;border-radius:8px;border:2px solid #1976d2'><b>Data Layer</b></div>]
-        A1["<div style='background:#bbdefb;padding:8px;border-radius:6px'><b>C-MAPSS Raw Data</b><br/>train_FD001.txt<br/>test_FD001.txt</div>"]
-        A2["<div style='background:#bbdefb;padding:8px;border-radius:6px'><b>Processed Data</b><br/>Scaled CSV + NPY<br/>(W=30 windowing)</div>"]
+    subgraph DataLayer [Data Layer]
+        A1["C-MAPSS Raw Data\ntrain_FD001.txt\ntest_FD001.txt"]
+        A2["Processed Data\nScaled CSV + NPY\nW=30 windowing"]
     end
 
-    subgraph ModelLayer [<div style='background:#e8f5e9;padding:10px;border-radius:8px;border:2px solid #388e3c'><b>Model Layer</b></div>]
-        B1["<div style='background:#c8e6c9;padding:8px;border-radius:6px'><b>XGBoost Regressor</b><br/>n_estimators=100<br/>max_depth=5, lr=0.1</div>"]
-        B2["<div style='background:#c8e6c9;padding:8px;border-radius:6px'><b>Scaler + Artifacts</b><br/>MinMaxScaler<br/>scaler.pkl</div>"]
+    subgraph ModelLayer [Model Layer]
+        B1["XGBoost Regressor\nn_estimators=100\nmax_depth=5, lr=0.1"]
+        B2["Scaler + Artifacts\nMinMaxScaler\nscaler.pkl"]
     end
 
-    subgraph APILayer [<div style='background:#fff3e0;padding:10px;border-radius:8px;border:2px solid #f57c00'><b>API Layer</b></div>]
-        C1["<div style='background:#ffe0b2;padding:8px;border-radius:6px'><b>FastAPI Service</b><br/>Port 8000<br/>/health + /predict</div>"]
-        C2["<div style='background:#ffe0b2;padding:8px;border-radius:6px'><b>Pydantic Validation</b><br/>SensorReading<br/>17 floats strict</div>"]
+    subgraph APILayer [API Layer]
+        C1["FastAPI Service\nPort 8000\n/health + /predict"]
+        C2["Pydantic Validation\nSensorReading\n17 floats strict"]
     end
 
-    subgraph UILayer [<div style='background:#fce4ec;padding:10px;border-radius:8px;border:2px solid #c2185b'><b>UI Layer</b></div>]
-        D1["<div style='background:#f8bbd0;padding:8px;border-radius:6px'><b>Streamlit Dashboard</b><br/>Port 8501<br/>Real-time Metrics</div>"]
-        D2["<div style='background:#f8bbd0;padding:8px;border-radius:6px'><b>Simulation Engine</b><br/>1s delay<br/>Sensor streaming</div>"]
+    subgraph UILayer [UI Layer]
+        D1["Streamlit Dashboard\nPort 8501\nReal-time Metrics"]
+        D2["Simulation Engine\n1s delay\nSensor streaming"]
     end
 
-    subgraph DeployLayer [<div style='background:#f3e5f5;padding:10px;border-radius:8px;border:2px solid #7b1fa2'><b>Deployment</b></div>]
-        E1["<div style='background:#e1bee7;padding:8px;border-radius:6px'><b>Docker Compose</b><br/>Multi-container<br/>Orchestration</div>"]
+    subgraph DeployLayer [Deployment]
+        E1["Docker Compose\nMulti-container\nOrchestration"]
     end
 
     A1 -->|data_prep.py| A2
@@ -69,6 +69,18 @@ flowchart LR
     D2 -->|requests.post| C1
     E1 -->|api service| C1
     E1 -->|ui service| D1
+
+    classDef dataLayer fill:#bbdefb,stroke:#1976d2,stroke-width:2px,color:#000
+    classDef modelLayer fill:#c8e6c9,stroke:#388e3c,stroke-width:2px,color:#000
+    classDef apiLayer fill:#ffe0b2,stroke:#f57c00,stroke-width:2px,color:#000
+    classDef uiLayer fill:#f8bbd0,stroke:#c2185b,stroke-width:2px,color:#000
+    classDef deployLayer fill:#e1bee7,stroke:#7b1fa2,stroke-width:2px,color:#000
+
+    class A1,A2 dataLayer
+    class B1,B2 modelLayer
+    class C1,C2 apiLayer
+    class D1,D2 uiLayer
+    class E1 deployLayer
 ```
 
 ## Project Structure
