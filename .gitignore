@@ -90,3 +90,6 @@ models/*.joblib
 
 # Keep empty directories
 !.gitkeep
+issue_creation_progress.json
+issue script/requirements_for_issues.txt
+issue script/create_github_issues.py
